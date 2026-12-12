@@ -147,10 +147,7 @@ This plugin main function are
 - **[Source](https://github.com/kaichi1342/ColdToWarmPalette)**
 
 ### Download
-
-Krita 5.2.x
-- **[V.0.1.3a - ZIP](https://github.com/kaichi1342/ColdToWarmPalette/archive/refs/heads/v.0.1.3a.zip)**
-
+ 
 Krita 6.x
 - **[V.0.1.3b - ZIP](https://github.com/kaichi1342/ColdToWarmPalette/archive/refs/heads/v.0.1.3c.zip)**
 
