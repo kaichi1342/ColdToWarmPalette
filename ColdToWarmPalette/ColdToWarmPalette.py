@@ -25,18 +25,26 @@ from krita import *
 import  math, os, random, json
 from functools import partial
 
- 
-from PyQt6.QtCore import ( Qt, QSize,  QTimer, QPoint )
-  
+try:
+    from PyQt6.QtCore import ( Qt, QSize,  QTimer, QPoint )
+    from PyQt6.QtWidgets import ( 
+        QApplication,
+        QVBoxLayout,  QGridLayout,  QHBoxLayout, 
+        QPushButton, QWidget, QLabel, QComboBox,
+        QToolButton, QSlider 
+        
+    ) 
+except ImportError:
+    from PyQt5.QtCore import ( Qt, QSize,  QTimer, QPoint )
+    from PyQt5.QtWidgets import ( 
+        QApplication,
+        QVBoxLayout,  QGridLayout,  QHBoxLayout, 
+        QPushButton, QWidget, QLabel, QComboBox,
+        QToolButton, QSlider 
+        
+    ) 
+     
 
-from PyQt6.QtWidgets import ( 
-    QApplication,
-    QVBoxLayout,  QGridLayout,  QHBoxLayout, 
-    QPushButton, QWidget, QLabel, QComboBox,
-    QToolButton, QSlider 
-    
-) 
-#QDesktopWidget , 
 
 from .CWP_ColorManager import *  
 from .CWP_SettingsDialog import *
@@ -72,8 +80,7 @@ class ColdToWarmPalette(DockWidget):
         self.color_history = []
         self.undo_stack = []
         self.last_color = None
-        
-        self.with_canvas = False
+         
         self.useFG = True
         self.theme_signal  = False 
     
@@ -101,9 +108,7 @@ class ColdToWarmPalette(DockWidget):
         self.settings["mix_interval"] = int(math.floor(self.settings["mix_interval"]))
         self.settings["hue_strip"] = int(math.floor(self.settings["hue_strip"]))
         self.settings["sat_strip"] = int(math.floor(self.settings["sat_strip"])) 
- 
- 
- 
+  
     def reloadSettings(self):
         self.loadSettings() 
         self.toggleTimer()
@@ -287,18 +292,18 @@ class ColdToWarmPalette(DockWidget):
        # self.msg      = QLabel("test") 
        # self.main_container.addWidget(self.msg, 8, 0, 1, 1)  
     
-
     def canvasChanged(self, canvas):
         if canvas:       
             if canvas.view():
-                self.with_canvas = True 
                 self.toggleTimer()
-            else: 
-                self.with_canvas = False 
-        else: 
-            self.with_canvas = False
 
           
+    def hasActiveCanvas(self):
+        canvas = Krita.instance().activeWindow().activeView().canvas()
+        if(canvas is None):
+            return False
+        return True 
+
 
     #CONNECT BUTTONS
     def connectButtons(self): 
@@ -353,7 +358,7 @@ class ColdToWarmPalette(DockWidget):
 
  
     def toggleTimer(self):
-        if self.with_canvas == False: 
+        if self.hasActiveCanvas() == False: 
             return True 
 
         if self.settings["auto_change"] == True: 
@@ -371,7 +376,7 @@ class ColdToWarmPalette(DockWidget):
     #----------------------------------#
 
     def toggleFGBG(self):
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
 
         if self.useFG == True:
             self.btn_fgbg_toggle.setIcon(Krita.instance().icon("object-order-raise-calligra")) 
@@ -384,13 +389,13 @@ class ColdToWarmPalette(DockWidget):
         pass
 
     def setFGColor(self, color_box): 
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
 
         color_to_set = color_box.getColorForSet(Krita.instance().activeDocument(), Krita.instance().activeWindow().activeView().canvas() )
         Krita.instance().activeWindow().activeView().setForeGroundColor(color_to_set)
              
     def setBGColor(self, color_box):  
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
 
         color_to_set = color_box.getColorForSet(Krita.instance().activeDocument(), Krita.instance().activeWindow().activeView().canvas() )
         Krita.instance().activeWindow().activeView().setBackGroundColor(color_to_set)     
@@ -409,7 +414,7 @@ class ColdToWarmPalette(DockWidget):
         return { "hue" : FG.hsvHue(), "sat" : FG.hsvSaturation(), "val" : FG.value() }
 
     def changeVariance(self):
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
 
         self.settings["hue_max"] = self.color_variance.value()  
         self.settings["hue_min"] = 2 if self.color_variance.value() - 5 < 2 else   self.color_variance.value() - 5
@@ -461,7 +466,7 @@ class ColdToWarmPalette(DockWidget):
     #----------------------------------#
 
     def setMainToThisColor(self, color): 
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
         col =  color.toHSV() 
 
         if(self.settings["auto_change"]):
@@ -469,8 +474,8 @@ class ColdToWarmPalette(DockWidget):
         else:
             self.generateColorPalette({"hue" : col["H"], "sat" : col["S"], "val" : col["V"]})
             
-    def generateColorPalette(self, color = False):
-        if(self.with_canvas == False): return False
+    def generateColorPalette(self, color = False): 
+        if(self.hasActiveCanvas() == False): return False
 
         cm = self.color_manager
         hsv = color if color else self.getHSV(self.color_manager)   
@@ -591,7 +596,7 @@ class ColdToWarmPalette(DockWidget):
     #----------------------------------#
 
     def undoMainColor(self):
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
 
         if len(self.undo_stack) == 0: return True
 
@@ -687,7 +692,7 @@ class ColdToWarmPalette(DockWidget):
             hue += 30
 
     def mixerToValue(self):
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
 
         main  = self.gen_color[2][2].toHSV() 
         for mixer in self.mixer_color:
@@ -695,7 +700,7 @@ class ColdToWarmPalette(DockWidget):
             mixer.setColorHSV(color["H"],color["S"],main["V"]) 
 
     def generateMixerColor(self): 
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
 
         cm = self.color_manager
         random.seed()
@@ -748,7 +753,7 @@ class ColdToWarmPalette(DockWidget):
     # MIXER                           #
     #---------------------------------#
     def mixColor(self, target_color):
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
         cm = self.color_manager
         current  = self.gen_color[2][2].toHSV() #self.getFG( cm ) 
         target   = target_color.toHSV()
@@ -809,7 +814,7 @@ class ColdToWarmPalette(DockWidget):
         
     
     def setMixerSlot(self, color): 
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
 
         hsv   = self.getFG(self.color_manager ) 
         c_hsv = color.toHSV()
@@ -824,7 +829,7 @@ class ColdToWarmPalette(DockWidget):
     #---------------------------------#
     
     def openSetting(self):
-        if(self.with_canvas == False): return False
+        if(self.hasActiveCanvas() == False): return False
         if self.setting_dialog == None:
             self.setting_dialog = SettingsDialog(self, "Settings")
             self.setting_dialog.show() 
