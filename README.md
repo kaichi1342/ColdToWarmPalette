@@ -152,7 +152,7 @@ Krita 5.2.x
 - **[V.0.1.3a - ZIP](https://github.com/kaichi1342/ColdToWarmPalette/archive/refs/heads/v.0.1.3a.zip)**
 
 Krita 6.x
-- **[V.0.1.3b - ZIP](https://github.com/kaichi1342/ColdToWarmPalette/archive/refs/heads/v.0.1.3b.zip)**
+- **[V.0.1.3b - ZIP](https://github.com/kaichi1342/ColdToWarmPalette/archive/refs/heads/v.0.1.3c.zip)**
 
 ### Install
 
@@ -168,9 +168,15 @@ if not enable it by going to Settings -> Configure Krita -> **Python Plugin Mana
 ### Tested Platforms
 - Krita 5.1.5
 - Krita 5.2 beta 1
+- Krita 5.3 
 - Krita 6.0 beta 2
+- Krita 6.1 prealpha
 
 ### Release Log
+2026-12-12  : Version 0.1.3c
+- Merge branch for PyQt5 and PyQt6
+- Fix multi-window bug 
+
 2026-02-28  : Version 0.1.3b
 - Port to PyQt6
 
