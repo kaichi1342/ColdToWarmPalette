@@ -149,7 +149,7 @@ This plugin main function are
 ### Download
  
 Krita 6.x
-- **[V.0.1.3b - ZIP](https://github.com/kaichi1342/ColdToWarmPalette/archive/refs/heads/v.0.1.3c.zip)**
+- **[ZIP](https://github.com/kaichi1342/ColdToWarmPalette/archive/refs/heads/v.0.1.3c.zip)**
 
 ### Install
 
